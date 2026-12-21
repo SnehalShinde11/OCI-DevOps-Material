@@ -1,0 +1,16 @@
+Parameters that can be changed : 
+1.Name of a Cluster 
+Go to console-cluster-edit-change name
+
+2.Number of node pools in a cluster by adding new node pools or deleting existing node pools.
+cluster-->resources-->node pool-->add node pool.
+
+3.Version of k8s to run on control plane nodes
+cluster-->Upgrade cluster control plane.
+
+4.Access deatils for a clusters k8s API endpoint.
+cluster -->Edit-->kubernetes API server endpoint.
+
+5.Some properties of node pools and worker nodes.
+6.Cluster add-ons configurations
+
