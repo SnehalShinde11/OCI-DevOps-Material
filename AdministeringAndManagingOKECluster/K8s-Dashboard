@@ -1,0 +1,103 @@
+Deploying kubernetes Dashboard
+
+1.Manual Deployment 
+- Manually deploy the k8s dashboard on an existing cluster following k8s documentation. 
+- The deoloyment occurs in the "kubernetes-dashboard" namespace.
+- The access URL is -->
+  http://localhost:8001/api/v1/namespaces/kubernets-dashboard/services/https:kubernetes-dashboard:/proxy/#!/login
+
+
+2.Automatic Deployment with custom workflow
+- Configure the k8s dashboard cluster add-on using the "Custom Create" workflow.
+- The deployment occurs in the 'kube-system' namespace.
+- The access URL is -->
+  http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#!/login
+
+
+3.Automatic Deployment via API.
+- Create a cluster using API and set the 'isKubernetesDashboardEnabled' attribute to true.
+- The deployment occurs in the 'kube-system' namespace.
+- The access URL is -->
+http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#!/login
+
+
+Accessing a Cluster Using the K8s Dashboard : 
+A.Go to a cluster : click on access cluster : 
+
+1.Cloud Shell Access 
+2.Local Access: 
+For this you need to have OCI CLI version installed. Check version using #oci -v 
+
+Steps to follow : 
+1.Create a directory to containt the kubeconfig file #mkdir -p $HOME/.kube
+
+2.To access the kubeconfig for your cluster via the VCN-Native public endpoint, copy the following command
+#oci ce cluster create-kubeconfig --cluster-id <clusterocid> --file $HOME/.kube/config --region <region> --token-version 2.0.0 --kube-endpoint PUBLIC_ENDPOINT
+
+3.To access the kubeconfig for your cluster via the VCN-Native private endpoint, copy the following command
+#oci ce cluster create-kubeconfig --cluster-id <clusterocid> --file $HOME/.kube/config --region <region> --token-version 2.0.0 --kube-endpoint PRIVATE_ENDPOINT
+
+4.To set your KUBECONFIG environment variable to the file cluster.
+#export KUBECONFIG=$HOME/.kube/config
+
+5.Check if you are connected using any kubectl command : $kubectl get nodes 
+
+
+B.Create a file defining the administrator service account and a clusterrolebinding.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: oke-admin
+  namepspace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io
+kind: ClusterRoleBinding
+metadata: 
+  name: oke-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ClusterAdmin
+subjects:
+- kind: ServiceAccount
+  name: oke-admin
+  namepspace: kube-system
+----
+- Create the service account and the ClusterRoleBinding using #kubectl create -f <filename>
+- Verify using #kubectl get all -n kube 
+
+C.Obtain the authentication token for the oke-admin service account.
+
+---
+apiVersion: v1
+kind: Secret 
+metadata:
+  name: oke-admin-sa-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: oke-admin
+  type: kubernetes.io/service-account-token
+----
+-Create the service account token by  #kubectl create -f <filename> and view details of the secret by entering 
+#kubectl describe secret oke-admin-sa-token -n kube-system
+
+-Copy the value of the token: element from the output. You will use this token to connect to the dashboard.
+
+
+D. Execute $kubectl proxy to make the k8s Dashboard available. 
+In order to access it from your windows you can create the tunnel using the command : 
+#ssh -L 8001:localhost:8001 opc@<ip> -i <privateKey>
+
+E. Acccess it using the valid URL and enter the token you have copied.
+
+
+    
+
+
+
+
+
+
+
+
